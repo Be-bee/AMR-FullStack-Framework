@@ -1,0 +1,49 @@
+version: "3"
+services:
+  orb_slam3_humble:
+    image: orb-slam3-humble:22.04
+    container_name: orb_slam3_container
+    # === 核心改动：统一用户身份 ===
+    # 这会让容器内的进程以宿主机当前用户的 UID/GID 运行
+    # 彻底解决共享内存读写权限问题
+    user: "${UID}:${GID}"
+    
+    volumes:
+      - /dev:/dev:rw
+      - /etc/timezone:/etc/timezone:rw
+      - /etc/localtime:/etc/localtime:rw
+      - ./container_root/:/root/
+      - ./ros_env_vars.sh:/root/ros_env_vars.sh
+      - ./orb_slam3_ros2_wrapper/:/root/colcon_ws/src/orb_slam3_ros2_wrapper/
+      - ./orb_slam3_map_generator/:/root/colcon_ws/src/orb_slam3_map_generator/
+      - ./slam_msgs/:/root/colcon_ws/src/slam_msgs/
+      - ./ORB_SLAM3/:/home/orb/ORB_SLAM3/
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      # === 双保险：显式挂载共享内存目录 ===
+      - /dev/shm:/dev/shm
+      
+      # 挂载宿主机的 home 目录，防止因为切换用户导致找不到文件
+      # (可选，如果运行报错说找不到 home 可以加上)
+      # - /home/${USER}:/home/${USER} 
+
+    privileged: true
+    network_mode: host
+    ipc: host           # <--- 必须保留
+    pid: host
+    stdin_open: true
+    tty: true
+    environment:
+      - DISPLAY=${DISPLAY}
+      - QT_X11_NO_MITSHM=1
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+      - ROS_DOMAIN_ID=42
+      - CPLUS_INCLUDE_PATH=/home/orb/ORB_SLAM3/Thirdparty/Sophus
+      # 把HOME变量也修正过来，防止它还去找 /root
+      - HOME=/root  
+    # 因为切换了用户，可能需要强制指定 shell
+      # === 核心修改：直接挂载宿主机的用户和组文件 ===
+      #- /etc/passwd:/etc/passwd:ro
+      #- /etc/group:/etc/group:ro
+    entrypoint: /bin/bash
