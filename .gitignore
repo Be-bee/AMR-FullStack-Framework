@@ -1,0 +1,8 @@
+Output/
+build/
+install/
+log/
+*.o
+*.d
+__pycache__/
+.egg-info/

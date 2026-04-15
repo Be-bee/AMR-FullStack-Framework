@@ -1,0 +1,53 @@
+# smartcar_pkg/config/slam_params.yaml
+slam_toolbox:
+  ros__parameters:
+    use_sim_time: false
+    
+    # 坐标系
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    
+    # ✅ M10P-PHY 专用配置
+    max_laser_range: 12.0        # 室内推荐（黑色物体量程）
+    # max_laser_range: 15.0      # 通用推荐
+    # max_laser_range: 25.0      # 大空间/户外
+    
+    minimum_travel_distance: 0.15  # 移动15cm后更新（可以更小因为精度高）
+    minimum_travel_heading: 0.15   # 旋转后更新
+    
+    # 求解器配置
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    
+    # 扫描匹配
+    use_scan_matching: true
+    use_scan_barycenter: true
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    
+    # 闭环检测
+    do_loop_closing: true
+    loop_search_maximum_distance: 4.0     # 可适当增大
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+    
+    # 相关性搜索
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+    
+    # 地图更新
+    map_update_interval: 3.0      # 每3秒更新一次
+    resolution: 0.05              # 5cm分辨率
+    
+    # 性能优化
+    minimum_time_interval: 0.5
+    transform_publish_period: 0.02
+    
+    mode: mapping
